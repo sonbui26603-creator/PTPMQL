@@ -1,0 +1,74 @@
+@model DemoMVC.ViewModels.UserRoleIndexViewModel
+
+@{
+    ViewData["Title"] = "Gán role cho người dùng";
+}
+
+<h1>Gán role cho người dùng</h1>
+<p>Việc thay đổi role có hiệu lực ngay. Role Admin luôn có toàn quyền.</p>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-info" role="status">@statusMessage</div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-sm-8 col-md-6">
+        <label for="user-search" class="visually-hidden">Tìm người dùng</label>
+        <input id="user-search" name="q" value="@Model.SearchTerm" class="form-control" type="search" placeholder="Tìm theo email..." />
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Tìm kiếm</button></div>
+    <div class="col-auto"><a asp-action="Index" class="btn btn-outline-secondary">Xóa tìm kiếm</a></div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Role hiện tại</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Users.Count == 0)
+        {
+            <tr><td colspan="3" class="text-center text-muted">Không tìm thấy người dùng.</td></tr>
+        }
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>
+                    @if (user.Roles.Count == 0)
+                    {
+                        <span class="text-muted">Chưa có role</span>
+                    }
+                    @foreach (var role in user.Roles)
+                    {
+                        <span class="badge text-bg-secondary me-1">@role</span>
+                    }
+                </td>
+                <td><a asp-action="Assign" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary">Gán role</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Phân trang người dùng">
+        <ul class="pagination">
+            <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-q="@Model.SearchTerm" asp-route-page="@(Model.PageIndex - 1)">Trước</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Trang @Model.PageIndex / @Model.TotalPages</span></li>
+            <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-q="@Model.SearchTerm" asp-route-page="@(Model.PageIndex + 1)">Sau</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<a asp-controller="Role" asp-action="Index" class="btn btn-secondary">Quản lý role</a>

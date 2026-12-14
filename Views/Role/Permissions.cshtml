@@ -1,0 +1,48 @@
+@model DemoMVC.ViewModels.RolePermissionViewModel
+
+@{
+    ViewData["Title"] = "Phân quyền action";
+    IReadOnlyList<DemoMVC.ViewModels.RolePermissionOptionViewModel> permissions = ViewBag.PermissionOptions;
+}
+
+<h1>Phân quyền action: @Model.RoleName</h1>
+@if (Model.RoleName == "Admin")
+{
+    <div class="alert alert-info">Role Admin luôn được miễn kiểm tra quyền và có toàn quyền.</div>
+}
+else
+{
+    <p>Chỉ action được đánh dấu mới được phép gọi. Thay đổi có hiệu lực ngay trên request tiếp theo.</p>
+}
+
+<form asp-action="Permissions" asp-route-id="@Model.RoleId" method="post">
+    <input asp-for="RoleId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @foreach (var group in permissions.GroupBy(permission => permission.Controller))
+    {
+        <fieldset class="border rounded p-3 mb-3">
+            <legend class="float-none w-auto px-2 fs-5">@group.Key</legend>
+            <div class="row">
+                @foreach (var permission in group)
+                {
+                    <div class="col-md-6 form-check mb-2">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="SelectedPermissions"
+                               value="@permission.Name"
+                               id="permission-@permission.Name"
+                               checked="@permission.IsSelected" />
+                        <label class="form-check-label" for="permission-@permission.Name">
+                            @permission.DisplayName
+                            <small class="text-muted">(@permission.Action)</small>
+                        </label>
+                    </div>
+                }
+            </div>
+        </fieldset>
+    }
+
+    <button type="submit" class="btn btn-primary">Lưu quyền</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

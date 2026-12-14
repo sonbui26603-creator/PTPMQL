@@ -1,5 +1,12 @@
 @model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.SinhVien>
 
+@{
+    var canDetails = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.SinhVienDetails)).Succeeded;
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.SinhVienEdit)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.SinhVienDelete)).Succeeded;
+    var canManage = canDetails || canEdit || canDelete;
+}
+
 <div data-list-page-index="@Model.PageIndex">
 <form asp-action="Index" method="get" class="row g-2 align-items-center mb-3" data-student-search-form>
     <div class="col-sm-8 col-md-6">
@@ -29,7 +36,7 @@
                 <th>Hệ</th>
                 <th>Mã ngành</th>
                 <th>Khoa</th>
-                @if (User.IsInRole("Admin"))
+                @if (canManage)
                 {
                     <th>Thao tác</th>
                 }
@@ -39,7 +46,7 @@
         @if (Model.Items.Count == 0)
         {
             <tr>
-                <td colspan="@(User.IsInRole("Admin") ? 7 : 6)" class="text-center text-muted">Không tìm thấy sinh viên phù hợp.</td>
+                <td colspan="@(canManage ? 7 : 6)" class="text-center text-muted">Không tìm thấy sinh viên phù hợp.</td>
             </tr>
         }
         @foreach (var sinhVien in Model.Items)
@@ -51,27 +58,36 @@
                 <td>@sinhVien.MaHeDaoTao</td>
                 <td>@sinhVien.MaNganh</td>
                 <td>@sinhVien.Khoa.TenKhoa</td>
-                @if (User.IsInRole("Admin"))
+                @if (canManage)
                 {
                 <td class="text-nowrap">
-                    <button type="button"
-                            class="btn btn-sm btn-outline-info"
-                            data-student-modal-url="@Url.Action("Details", new { id = sinhVien.MaSinhVien })"
-                            data-student-modal-title="Chi tiết sinh viên">
-                        Chi tiết
-                    </button>
-                    <button type="button"
-                            class="btn btn-sm btn-outline-primary"
-                            data-student-modal-url="@Url.Action("Edit", new { id = sinhVien.MaSinhVien })"
-                            data-student-modal-title="Sửa sinh viên">
-                        Sửa
-                    </button>
-                    <button type="button"
-                            class="btn btn-sm btn-outline-danger"
-                            data-student-modal-url="@Url.Action("Delete", new { id = sinhVien.MaSinhVien })"
-                            data-student-modal-title="Xóa sinh viên">
-                        Xóa
-                    </button>
+                    @if (canDetails)
+                    {
+                        <button type="button"
+                                class="btn btn-sm btn-outline-info"
+                                data-student-modal-url="@Url.Action("Details", new { id = sinhVien.MaSinhVien })"
+                                data-student-modal-title="Chi tiết sinh viên">
+                            Chi tiết
+                        </button>
+                    }
+                    @if (canEdit)
+                    {
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                data-student-modal-url="@Url.Action("Edit", new { id = sinhVien.MaSinhVien })"
+                                data-student-modal-title="Sửa sinh viên">
+                            Sửa
+                        </button>
+                    }
+                    @if (canDelete)
+                    {
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-student-modal-url="@Url.Action("Delete", new { id = sinhVien.MaSinhVien })"
+                                data-student-modal-title="Xóa sinh viên">
+                            Xóa
+                        </button>
+                    }
                 </td>
                 }
             </tr>

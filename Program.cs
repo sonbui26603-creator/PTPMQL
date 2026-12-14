@@ -3,13 +3,23 @@ using Microsoft.EntityFrameworkCore;
 using DemoMVC.Data;
 using DemoMVC.Models;
 using DemoMVC.Services;
+using DemoMVC.Services.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(PermissionPolicies.AdminOnly, policy =>
+        policy.RequireAuthenticatedUser().AddRequirements(new AdministratorRequirement()));
+});
 builder.Services.AddScoped<SinhVienCodeGenerator>();
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
 builder.Services.AddTransient<IAppEmailSender, SmtpEmailSender>();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, AdministratorAuthorizationHandler>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(

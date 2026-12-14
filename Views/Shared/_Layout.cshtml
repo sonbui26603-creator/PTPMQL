@@ -20,17 +20,35 @@
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
-                        </li>
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.HomeIndex)).Succeeded)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            </li>
+                        }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="SanPham" asp-action="Index">Sản phẩm</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="SinhVien" asp-action="Index">Sinh viên</a>
-                        </li>
+                            @if ((await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.SanPhamIndex)).Succeeded)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="SanPham" asp-action="Index">Sản phẩm</a>
+                                </li>
+                            }
+                            @if ((await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.SinhVienIndex)).Succeeded)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="SinhVien" asp-action="Index">Sinh viên</a>
+                                </li>
+                            }
+                            @if ((await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.AdminOnly)).Succeeded)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Role" asp-action="Index">Quản lý role</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="UserRoles" asp-action="Index">Gán role</a>
+                                </li>
+                            }
                         }
                     </ul>
                     <ul class="navbar-nav">
@@ -68,7 +86,10 @@
     <footer class="app-footer border-top text-muted">
         <div class="container">
             <span>&copy; 2026 - DemoMVC</span>
-            <a asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách riêng tư</a>
+            @if ((await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.HomePrivacy)).Succeeded)
+            {
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách riêng tư</a>
+            }
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

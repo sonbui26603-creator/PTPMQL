@@ -5,6 +5,7 @@ using DemoMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using DemoMVC.Services.Permissions;
 
 namespace DemoMVC.Controllers
 {
@@ -19,6 +20,7 @@ namespace DemoMVC.Controllers
             _context = context;
         }
 
+        [Authorize(Policy = PermissionPolicies.SanPhamIndex)]
         public async Task<IActionResult> Index(string? q, int page = 1)
         {
             var sanPhams = await GetSanPhamsAsync(q, page);
@@ -26,6 +28,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = PermissionPolicies.SanPhamDanhSach)]
         public async Task<IActionResult> DanhSach(string? q, int page = 1)
         {
             var sanPhams = await GetSanPhamsAsync(q, page);
@@ -61,6 +64,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = PermissionPolicies.SanPhamDetails)]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -77,14 +81,14 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionPolicies.SanPhamCreate)]
         public IActionResult Create()
         {
             return PartialView(new SanPham());
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionPolicies.SanPhamCreate)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(SanPham sanPham)
         {
@@ -101,7 +105,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionPolicies.SanPhamEdit)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -116,7 +120,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionPolicies.SanPhamEdit)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, SanPham sanPham)
         {
@@ -142,7 +146,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionPolicies.SanPhamDelete)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -159,7 +163,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpPost, ActionName("Delete")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PermissionPolicies.SanPhamDelete)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

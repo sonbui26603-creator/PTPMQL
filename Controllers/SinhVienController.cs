@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using DemoMVC.Services.Permissions;
 
 namespace DemoMVC.Controllers;
 
@@ -14,6 +15,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
 {
     private const int PageSize = 10;
 
+    [Authorize(Policy = PermissionPolicies.SinhVienIndex)]
     public async Task<IActionResult> Index(
         string? q,
         int page = 1,
@@ -24,6 +26,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpGet]
+    [Authorize(Policy = PermissionPolicies.SinhVienDanhSach)]
     public async Task<IActionResult> DanhSach(
         string? q,
         int page = 1,
@@ -71,6 +74,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
         };
     }
 
+    [Authorize(Policy = PermissionPolicies.SinhVienDetails)]
     public async Task<IActionResult> Details(string? id, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -85,7 +89,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PermissionPolicies.SinhVienCreate)]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
         var viewModel = new SinhVienCreateViewModel();
@@ -94,7 +98,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PermissionPolicies.SinhVienCreate)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
         SinhVienCreateViewModel viewModel,
@@ -145,7 +149,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PermissionPolicies.SinhVienEdit)]
     public async Task<IActionResult> Edit(string? id, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -169,7 +173,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PermissionPolicies.SinhVienEdit)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         string id,
@@ -206,7 +210,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PermissionPolicies.SinhVienDelete)]
     public async Task<IActionResult> Delete(string? id, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -221,7 +225,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpPost, ActionName("Delete")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PermissionPolicies.SinhVienDelete)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(string id, CancellationToken cancellationToken)
     {

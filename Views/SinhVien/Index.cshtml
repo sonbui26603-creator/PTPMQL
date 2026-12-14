@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Danh sách sinh viên";
+    var canCreate = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicies.SinhVienCreate)).Succeeded;
 }
 
 <div class="container">
@@ -9,7 +10,7 @@
 
     <div id="student-message" class="alert d-none" role="status"></div>
 
-    @if (User.IsInRole("Admin"))
+    @if (canCreate)
     {
         <p>
             <button type="button"

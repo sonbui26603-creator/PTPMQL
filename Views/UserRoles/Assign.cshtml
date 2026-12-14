@@ -1,0 +1,32 @@
+@model DemoMVC.ViewModels.AssignUserRolesViewModel
+
+@{
+    ViewData["Title"] = "Cập nhật role người dùng";
+}
+
+<h1>Gán role</h1>
+<p>Người dùng: <strong>@Model.Email</strong></p>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form asp-action="Assign" asp-route-id="@Model.UserId" method="post">
+    <input asp-for="UserId" type="hidden" />
+    @if (Model.AvailableRoles.Count == 0)
+    {
+        <div class="alert alert-warning">Chưa có role nào trong hệ thống.</div>
+    }
+    @foreach (var role in Model.AvailableRoles)
+    {
+        var selected = Model.SelectedRoles.Contains(role, StringComparer.OrdinalIgnoreCase);
+        <div class="form-check mb-2">
+            <input class="form-check-input"
+                   type="checkbox"
+                   name="SelectedRoles"
+                   value="@role"
+                   id="role-@role"
+                   checked="@selected" />
+            <label class="form-check-label" for="role-@role">@role</label>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary">Lưu role</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
