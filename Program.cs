@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ExcelImportService>();
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(PermissionPolicies.AdminOnly, policy =>

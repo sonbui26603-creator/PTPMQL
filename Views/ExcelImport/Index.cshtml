@@ -1,0 +1,90 @@
+@model DemoMVC.ViewModels.ExcelImportViewModel
+
+@{
+    ViewData["Title"] = "Nhập dữ liệu Excel";
+}
+
+<h1>Nhập dữ liệu từ Excel</h1>
+<p>Chỉ Admin được phép nhập dữ liệu. Tải file mẫu để xem tên sheet và các cột được hỗ trợ.</p>
+<p>
+    <a asp-action="Template" class="btn btn-outline-primary">Tải file Excel mẫu</a>
+</p>
+
+<div class="alert alert-info">
+    Workbook có thể chứa một hoặc nhiều sheet: <strong>Khoas</strong>,
+    <strong>SanPhams</strong>, <strong>SinhViens</strong> và
+    <strong>SinhVienCodeSequences</strong>. Dòng đầu mỗi sheet là tên cột.
+    Sheet Identity và sheet lạ sẽ bị từ chối. Có thể bỏ sheet không cần nhập.
+    Riêng <code>SanPhams.Id</code> để trống khi thêm sản phẩm mới; điền ID hiện có
+    để cập nhật khi chọn ghi đè.
+</div>
+
+@if (Model.ResultMessage is not null)
+{
+    <div class="alert alert-success" role="status">@Model.ResultMessage</div>
+}
+
+<form asp-action="Upload"
+      method="post"
+      enctype="multipart/form-data"
+      class="row g-3"
+      id="excel-import-form">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="col-12">
+        <label asp-for="File" class="form-label">File Excel (.xlsx, tối đa 10 MB)</label>
+        <input asp-for="File" type="file" accept=".xlsx" class="form-control" />
+        <span asp-validation-for="File" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Mode" class="form-label">Cách xử lý dữ liệu</label>
+        <select asp-for="Mode" class="form-select" id="import-mode">
+            <option value="@ExcelImportMode.Append">Ghi bổ sung</option>
+            <option value="@ExcelImportMode.Upsert">Ghi đè bản ghi trùng khóa</option>
+        </select>
+        <div class="form-text" id="import-mode-description">
+            Chỉ thêm bản ghi mới. Nếu khóa chính đã tồn tại, toàn bộ lần nhập sẽ bị hủy.
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="Confirmed" class="form-check-input" />
+            <label asp-for="Confirmed" class="form-check-label">
+                Tôi đã kiểm tra file và xác nhận cách xử lý dữ liệu đã chọn.
+            </label>
+        </div>
+        <span asp-validation-for="Confirmed" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Nhập dữ liệu</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById("excel-import-form");
+            const mode = document.getElementById("import-mode");
+            const description = document.getElementById("import-mode-description");
+
+            const updateDescription = () => {
+                description.textContent = mode.value === "@ExcelImportMode.Upsert"
+                    ? "Cập nhật bản ghi trùng khóa chính; bản ghi không có trong file được giữ nguyên."
+                    : "Chỉ thêm bản ghi mới. Nếu khóa chính đã tồn tại, toàn bộ lần nhập sẽ bị hủy.";
+            };
+
+            mode.addEventListener("change", updateDescription);
+            form.addEventListener("submit", event => {
+                const action = mode.value === "@ExcelImportMode.Upsert"
+                    ? "cập nhật bản ghi trùng khóa chính"
+                    : "chỉ thêm bản ghi mới và hủy nếu trùng khóa";
+                if (!window.confirm(`Xác nhận ${action}?`))
+                    event.preventDefault();
+            });
+        })();
+    </script>
+}

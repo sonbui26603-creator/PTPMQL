@@ -34,3 +34,20 @@ When adding an MVC action that needs configurable access:
 Account registration, login, email confirmation, and password recovery remain
 available without authentication. Role administration is restricted to the
 current Admin role.
+
+## Importing Excel data
+
+The Admin navigation includes **Nhập Excel**. Download the workbook template
+for the supported application tables: `Khoas`, `SanPhams`, `SinhViens`, and
+`SinhVienCodeSequences`. Use the worksheet names and property names in the
+first row exactly as shown; omit worksheets for tables that should not be
+imported. Identity worksheets and unknown worksheets are rejected.
+
+The importer accepts `.xlsx` files up to 10 MB and processes all supplied
+worksheets in one database transaction. **Ghi bổ sung** inserts new rows and
+aborts the complete upload if a primary key already exists. **Ghi đè bản ghi
+trùng khóa** updates rows with matching primary keys and inserts unmatched
+rows; existing database rows not present in the workbook remain unchanged.
+The user must confirm the selected mode in the form and in a browser prompt.
+For products, leave `Id` blank to add a product; provide an existing `Id` to
+update it in overwrite mode. A failed import rolls back all sheets.
