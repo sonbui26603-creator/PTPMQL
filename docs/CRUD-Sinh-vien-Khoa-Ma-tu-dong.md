@@ -42,6 +42,7 @@ Giao diện CRUD nằm tại `/SinhVien` và dùng Bootstrap modal kết hợp A
 - Tạo sinh viên với dropdown chọn khoa; mã được sinh khi lưu.
 - Xem chi tiết, sửa họ tên/khoa, và xác nhận xóa đều mở trong modal.
 - Form gửi Ajax; lỗi validation trả lại nội dung modal để sửa, thành công chỉ tải lại bảng mà không điều hướng toàn trang.
+- Danh sách hỗ trợ tìm kiếm theo mã sinh viên, họ tên hoặc khoa và phân trang 10 sinh viên mỗi trang; kết quả tìm kiếm được giữ khi tải lại bảng sau CRUD.
 - Các form POST vẫn dùng antiforgery token; mã sinh viên giữ nguyên khi sửa thông tin.
 
 Từ thư mục chứa file project, tạo migration và cập nhật SQL Server:

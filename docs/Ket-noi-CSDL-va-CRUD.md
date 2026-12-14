@@ -106,7 +106,9 @@ await _context.SaveChangesAsync();
 
 Mỗi thao tác ghi dữ liệu phải gọi `SaveChangesAsync`. Với các action nhận form `POST`, dự án dùng `[ValidateAntiForgeryToken]` và kiểm tra `ModelState.IsValid` trước khi lưu. CRUD Sản phẩm và Sinh viên dùng Modal kết hợp Ajax: form được tải dạng partial, lỗi validation trả lại partial với HTTP 422, thao tác thành công trả HTTP 204 và danh sách được tải lại mà không refresh toàn trang.
 
-Các view MVC được tìm theo tên action trong `Views/{Controller}/{Action}.cshtml`. Ví dụ controller có action `Edit` thì partial được tải từ `Views/SanPham/Edit.cshtml`; danh sách được hiển thị trong `_DanhSach.cshtml`.
+Danh sách Sản phẩm và Sinh viên hỗ trợ tìm kiếm và phân trang phía máy chủ (10 bản ghi mỗi trang). Khi bật JavaScript, thao tác tìm kiếm, chuyển trang và tải lại sau CRUD dùng Ajax; các form và liên kết GET vẫn hỗ trợ điều hướng thông thường.
+
+Các view MVC được tìm theo tên action trong `Views/{Controller}/{Action}.cshtml`. Ví dụ controller có action `Edit` thì partial được tải từ `Views/SanPham/Edit.cshtml`; danh sách và điều khiển tìm kiếm/phân trang được hiển thị trong `_DanhSach.cshtml`.
 
 ## 5. Sinh mã CRUD bằng scaffolding
 

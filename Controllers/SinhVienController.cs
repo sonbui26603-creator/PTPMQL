@@ -10,25 +10,63 @@ namespace DemoMVC.Controllers;
 
 public class SinhVienController(AppDbContext context, SinhVienCodeGenerator codeGenerator) : Controller
 {
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    private const int PageSize = 10;
+
+    public async Task<IActionResult> Index(
+        string? q,
+        int page = 1,
+        CancellationToken cancellationToken = default)
     {
-        var sinhViens = await GetSinhViensAsync(cancellationToken);
+        var sinhViens = await GetSinhViensAsync(q, page, cancellationToken);
         return View(sinhViens);
     }
 
     [HttpGet]
-    public async Task<IActionResult> DanhSach(CancellationToken cancellationToken)
+    public async Task<IActionResult> DanhSach(
+        string? q,
+        int page = 1,
+        CancellationToken cancellationToken = default)
     {
-        return PartialView("_DanhSach", await GetSinhViensAsync(cancellationToken));
+        return PartialView("_DanhSach", await GetSinhViensAsync(q, page, cancellationToken));
     }
 
-    private Task<List<SinhVien>> GetSinhViensAsync(CancellationToken cancellationToken)
+    private async Task<PagedResult<SinhVien>> GetSinhViensAsync(
+        string? q,
+        int page,
+        CancellationToken cancellationToken)
     {
-        return context.SinhViens
+        var searchTerm = q?.Trim() ?? string.Empty;
+        IQueryable<SinhVien> query = context.SinhViens
             .AsNoTracking()
-            .Include(sinhVien => sinhVien.Khoa)
+            .Include(sinhVien => sinhVien.Khoa);
+
+        if (searchTerm.Length > 0)
+        {
+            query = query.Where(sinhVien =>
+                sinhVien.MaSinhVien.Contains(searchTerm)
+                || sinhVien.HoTen.Contains(searchTerm)
+                || sinhVien.MaKhoa.Contains(searchTerm)
+                || sinhVien.Khoa.TenKhoa.Contains(searchTerm));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        var items = await query
             .OrderBy(sinhVien => sinhVien.MaSinhVien)
+            .Skip((page - 1) * PageSize)
+            .Take(PageSize)
             .ToListAsync(cancellationToken);
+
+        return new PagedResult<SinhVien>
+        {
+            Items = items,
+            SearchTerm = searchTerm,
+            PageIndex = page,
+            PageSize = PageSize,
+            TotalCount = totalCount
+        };
     }
 
     public async Task<IActionResult> Details(string? id, CancellationToken cancellationToken)

@@ -13,15 +13,48 @@ $(function () {
             .removeClass("d-none");
     }
 
-    function refreshStudentTable() {
-        return $.get($("#student-table").attr("data-student-list-url"))
+    function loadStudentTable(searchTerm, page) {
+        const $table = $("#student-table").attr("aria-busy", "true");
+        return $.get($table.attr("data-student-list-url"), { q: searchTerm, page: page })
             .done(function (html) {
-                $("#student-table").html(html);
+                $table.html(html);
             })
             .fail(function () {
-                showMessage("Đã lưu dữ liệu nhưng không tải lại được danh sách. Hãy tải lại trang.", true);
+                showMessage("Không tải được danh sách sinh viên. Vui lòng thử lại.", true);
+            })
+            .always(function () {
+                $table.removeAttr("aria-busy");
             });
     }
+
+    function refreshStudentTable() {
+        const $list = $("#student-table [data-list-page-index]");
+        const searchTerm = $("#student-search").val() || "";
+        const page = Number($list.attr("data-list-page-index")) || 1;
+        return loadStudentTable(searchTerm, page);
+    }
+
+    $(document).on("submit", "[data-student-search-form]", function (event) {
+        event.preventDefault();
+        loadStudentTable($(this).find("[name='q']").val(), 1);
+    });
+
+    $(document).on("click", "[data-student-search-clear]", function (event) {
+        event.preventDefault();
+        loadStudentTable("", 1);
+    });
+
+    $(document).on("click", "[data-student-page]", function (event) {
+        event.preventDefault();
+        if ($(this).parent().hasClass("disabled")) {
+            return;
+        }
+
+        loadStudentTable(
+            $("#student-search").val() || "",
+            Number($(this).attr("data-student-page"))
+        );
+    });
 
     $(document).on("click", "[data-student-modal-url]", function () {
         const $button = $(this);

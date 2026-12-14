@@ -1,6 +1,7 @@
 
 using DemoMVC.Data;
 using DemoMVC.Models;
+using DemoMVC.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,7 @@ namespace DemoMVC.Controllers
 {
     public class SanPhamController : Controller
     {
+        private const int PageSize = 10;
         private readonly AppDbContext _context;
 
         public SanPhamController(AppDbContext context)
@@ -15,25 +17,45 @@ namespace DemoMVC.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? q, int page = 1)
         {
-            var sanPhams = await GetSanPhamsAsync();
+            var sanPhams = await GetSanPhamsAsync(q, page);
             return View(sanPhams);
         }
 
         [HttpGet]
-        public async Task<IActionResult> DanhSach()
+        public async Task<IActionResult> DanhSach(string? q, int page = 1)
         {
-            var sanPhams = await GetSanPhamsAsync();
+            var sanPhams = await GetSanPhamsAsync(q, page);
             return PartialView("_DanhSach", sanPhams);
         }
 
-        private Task<List<SanPham>> GetSanPhamsAsync()
+        private async Task<PagedResult<SanPham>> GetSanPhamsAsync(string? q, int page)
         {
-            return _context.SanPhams
-                .AsNoTracking()
+            var searchTerm = q?.Trim() ?? string.Empty;
+            var query = _context.SanPhams.AsNoTracking();
+
+            if (searchTerm.Length > 0)
+                query = query.Where(sanPham => sanPham.TenSanPham.Contains(searchTerm));
+
+            var totalCount = await query.CountAsync();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+            page = Math.Clamp(page, 1, totalPages);
+
+            var items = await query
                 .OrderBy(sanPham => sanPham.Id)
+                .Skip((page - 1) * PageSize)
+                .Take(PageSize)
                 .ToListAsync();
+
+            return new PagedResult<SanPham>
+            {
+                Items = items,
+                SearchTerm = searchTerm,
+                PageIndex = page,
+                PageSize = PageSize,
+                TotalCount = totalCount
+            };
         }
 
         [HttpGet]

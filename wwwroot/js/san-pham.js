@@ -13,15 +13,48 @@ $(function () {
             .removeClass("d-none");
     }
 
-    function refreshProductTable() {
-        return $.get($("#product-table").attr("data-product-list-url"))
+    function loadProductTable(searchTerm, page) {
+        const $table = $("#product-table").attr("aria-busy", "true");
+        return $.get($table.attr("data-product-list-url"), { q: searchTerm, page: page })
             .done(function (html) {
-                $("#product-table").html(html);
+                $table.html(html);
             })
             .fail(function () {
-                showMessage("Đã lưu dữ liệu nhưng không tải lại được danh sách. Hãy tải lại trang.", true);
+                showMessage("Không tải được danh sách sản phẩm. Vui lòng thử lại.", true);
+            })
+            .always(function () {
+                $table.removeAttr("aria-busy");
             });
     }
+
+    function refreshProductTable() {
+        const $list = $("#product-table [data-list-page-index]");
+        const searchTerm = $("#product-search").val() || "";
+        const page = Number($list.attr("data-list-page-index")) || 1;
+        return loadProductTable(searchTerm, page);
+    }
+
+    $(document).on("submit", "[data-product-search-form]", function (event) {
+        event.preventDefault();
+        loadProductTable($(this).find("[name='q']").val(), 1);
+    });
+
+    $(document).on("click", "[data-product-search-clear]", function (event) {
+        event.preventDefault();
+        loadProductTable("", 1);
+    });
+
+    $(document).on("click", "[data-product-page]", function (event) {
+        event.preventDefault();
+        if ($(this).parent().hasClass("disabled")) {
+            return;
+        }
+
+        loadProductTable(
+            $("#product-search").val() || "",
+            Number($(this).attr("data-product-page"))
+        );
+    });
 
     $(document).on("click", "[data-product-modal-url]", function () {
         const $button = $(this);

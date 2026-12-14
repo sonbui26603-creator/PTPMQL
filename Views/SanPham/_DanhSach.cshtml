@@ -1,4 +1,23 @@
-@model IEnumerable<DemoMVC.Models.SanPham>
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.SanPham>
+
+<div data-list-page-index="@Model.PageIndex">
+    <form asp-action="Index" method="get" class="row g-2 align-items-center mb-3" data-product-search-form>
+        <div class="col-sm-8 col-md-6">
+            <label for="product-search" class="visually-hidden">Tìm sản phẩm</label>
+            <input id="product-search"
+                   name="q"
+                   value="@Model.SearchTerm"
+                   class="form-control"
+                   placeholder="Tìm theo tên sản phẩm..."
+                   type="search" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-outline-secondary" data-product-search-clear>Xóa tìm kiếm</a>
+        </div>
+    </form>
 
 <div class="table-responsive">
     <table class="table table-bordered table-striped align-middle">
@@ -12,7 +31,13 @@
             </tr>
         </thead>
         <tbody>
-        @foreach (var sanPham in Model)
+        @if (Model.Items.Count == 0)
+        {
+            <tr>
+                <td colspan="5" class="text-center text-muted">Không tìm thấy sản phẩm phù hợp.</td>
+            </tr>
+        }
+        @foreach (var sanPham in Model.Items)
         {
             <tr>
                 <td>@sanPham.Id</td>
@@ -43,4 +68,47 @@
         }
         </tbody>
     </table>
+</div>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+    <span class="text-muted">
+        Tổng @Model.TotalCount sản phẩm — Trang @Model.PageIndex / @Model.TotalPages
+    </span>
+    @if (Model.TotalPages > 1)
+    {
+        var startPage = Math.Max(1, Model.PageIndex - 2);
+        var endPage = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+        <nav aria-label="Phân trang sản phẩm">
+            <ul class="pagination mb-0">
+                <li class="page-item @(Model.PageIndex == 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-q="@Model.SearchTerm"
+                       asp-route-page="@(Model.PageIndex - 1)"
+                       data-product-page="@(Model.PageIndex - 1)"
+                       aria-label="Trang trước">Trước</a>
+                </li>
+                @for (var pageNumber = startPage; pageNumber <= endPage; pageNumber++)
+                {
+                    <li class="page-item @(pageNumber == Model.PageIndex ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-q="@Model.SearchTerm"
+                           asp-route-page="@pageNumber"
+                           data-product-page="@pageNumber"
+                           aria-current="@(pageNumber == Model.PageIndex ? "page" : null)">@pageNumber</a>
+                    </li>
+                }
+                <li class="page-item @(Model.PageIndex == Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-q="@Model.SearchTerm"
+                       asp-route-page="@(Model.PageIndex + 1)"
+                       data-product-page="@(Model.PageIndex + 1)"
+                       aria-label="Trang sau">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
 </div>
