@@ -1,0 +1,46 @@
+@model IEnumerable<DemoMVC.Models.SanPham>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên sản phẩm</th>
+                <th>Số lượng</th>
+                <th>Giá</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var sanPham in Model)
+        {
+            <tr>
+                <td>@sanPham.Id</td>
+                <td>@sanPham.TenSanPham</td>
+                <td>@sanPham.SoLuong</td>
+                <td>@sanPham.Gia</td>
+                <td class="text-nowrap">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-info"
+                            data-product-modal-url="@Url.Action("Details", new { id = sanPham.Id })"
+                            data-product-modal-title="Chi tiết sản phẩm">
+                        Chi tiết
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            data-product-modal-url="@Url.Action("Edit", new { id = sanPham.Id })"
+                            data-product-modal-title="Sửa sản phẩm">
+                        Sửa
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            data-product-modal-url="@Url.Action("Delete", new { id = sanPham.Id })"
+                            data-product-modal-title="Xóa sản phẩm">
+                        Xóa
+                    </button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

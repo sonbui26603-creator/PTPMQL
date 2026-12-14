@@ -32,6 +32,7 @@ $(function () {
         $.get($button.attr("data-student-modal-url"))
             .done(function (html) {
                 $modalBody.html(html);
+                $.validator.unobtrusive.parse($modalBody);
             })
             .fail(function (xhr) {
                 $modalBody.empty().append(
@@ -51,6 +52,10 @@ $(function () {
 
         const form = this;
         const $form = $(form);
+        if (!$form.valid()) {
+            return;
+        }
+
         const $submit = $form.find(":submit").prop("disabled", true);
 
         $.ajax({

@@ -104,9 +104,9 @@ _context.SanPhams.Remove(sanPham);
 await _context.SaveChangesAsync();
 ```
 
-Mỗi thao tác ghi dữ liệu phải gọi `SaveChangesAsync`. Với các action nhận form `POST`, dự án dùng `[ValidateAntiForgeryToken]`, kiểm tra `ModelState.IsValid` trước khi lưu và redirect sau khi thành công. Việc redirect sau POST tránh trình duyệt gửi lại form khi refresh.
+Mỗi thao tác ghi dữ liệu phải gọi `SaveChangesAsync`. Với các action nhận form `POST`, dự án dùng `[ValidateAntiForgeryToken]` và kiểm tra `ModelState.IsValid` trước khi lưu. CRUD Sản phẩm và Sinh viên dùng Modal kết hợp Ajax: form được tải dạng partial, lỗi validation trả lại partial với HTTP 422, thao tác thành công trả HTTP 204 và danh sách được tải lại mà không refresh toàn trang.
 
-Các view MVC được tìm theo tên action trong `Views/{Controller}/{Action}.cshtml`. Ví dụ controller có action `Edit` thì view thường nằm tại `Views/SanPham/Edit.cshtml`. Đã có thể dùng danh sách và thực hiện đủ các thao tác Create, Read, Update, Delete với các view trong `Views/SanPham`.
+Các view MVC được tìm theo tên action trong `Views/{Controller}/{Action}.cshtml`. Ví dụ controller có action `Edit` thì partial được tải từ `Views/SanPham/Edit.cshtml`; danh sách được hiển thị trong `_DanhSach.cshtml`.
 
 ## 5. Sinh mã CRUD bằng scaffolding
 
@@ -140,4 +140,5 @@ Thay `DanhMuc` bằng entity thực tế. Kiểm tra mã được sinh, đặc b
 - [Models/SanPham.cs](../Models/SanPham.cs): entity và validation.
 - [Migrations/](../Migrations/): lịch sử thay đổi schema.
 - [Controllers/SanPhamController.cs](../Controllers/SanPhamController.cs): các action CRUD.
-- [Views/SanPham/](../Views/SanPham/): giao diện danh sách, tạo, chi tiết, sửa và xóa sản phẩm.
+- [Views/SanPham/](../Views/SanPham/): giao diện danh sách và các partial cho Modal CRUD sản phẩm.
+- [wwwroot/js/san-pham.js](../wwwroot/js/san-pham.js): tải Modal, gửi form Ajax và cập nhật danh sách sản phẩm.

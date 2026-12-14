@@ -7,40 +7,37 @@
 <div class="container mt-4">
     <h2>Danh sách sản phẩm</h2>
 
+    <div id="product-message" class="alert d-none" role="status"></div>
+
     <p>
-        <a asp-action="Create" class="btn btn-primary">
+        <button type="button"
+                class="btn btn-primary"
+                data-product-modal-url="@Url.Action("Create")"
+                data-product-modal-title="Thêm sản phẩm">
             Thêm sản phẩm
-        </a>
+        </button>
     </p>
 
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Mã</th>
-                <th>Tên sản phẩm</th>
-                <th>Số lượng</th>
-                <th>Giá</th>
-                <th>Thao tác</th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.Id</td>
-                <td>@item.TenSanPham</td>
-                <td>@item.SoLuong</td>
-                <td>@item.Gia</td>
-                <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@item.Id">Sửa</a> |
-                    <a asp-action="Details"
-                       asp-route-id="@item.Id">Chi tiết</a> |
-                    <a asp-action="Delete"
-                       asp-route-id="@item.Id">Xóa</a>
-                </td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    <div id="product-table" data-product-list-url="@Url.Action("DanhSach")">
+        <partial name="_DanhSach" model="Model" />
+    </div>
 </div>
+
+<div class="modal fade" id="product-modal" tabindex="-1" aria-labelledby="product-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="product-modal-title"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="product-modal-body">
+                <div class="text-center py-4" role="status">Đang tải...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/san-pham.js" asp-append-version="true"></script>
+}

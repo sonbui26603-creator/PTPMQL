@@ -15,17 +15,28 @@ namespace DemoMVC.Controllers
             _context = context;
         }
 
-        // Danh sách sản phẩm
         public async Task<IActionResult> Index()
         {
-            var sanPhams = await _context.SanPhams
-                .AsNoTracking()
-                .ToListAsync();
-
+            var sanPhams = await GetSanPhamsAsync();
             return View(sanPhams);
         }
 
-        // Chi tiết sản phẩm
+        [HttpGet]
+        public async Task<IActionResult> DanhSach()
+        {
+            var sanPhams = await GetSanPhamsAsync();
+            return PartialView("_DanhSach", sanPhams);
+        }
+
+        private Task<List<SanPham>> GetSanPhamsAsync()
+        {
+            return _context.SanPhams
+                .AsNoTracking()
+                .OrderBy(sanPham => sanPham.Id)
+                .ToListAsync();
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -38,30 +49,32 @@ namespace DemoMVC.Controllers
             if (sanPham == null)
                 return NotFound();
 
-            return View(sanPham);
+            return PartialView(sanPham);
         }
 
-        // Hiển thị form thêm
+        [HttpGet]
         public IActionResult Create()
         {
-            return View();
+            return PartialView(new SanPham());
         }
 
-        // Lưu sản phẩm mới
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(SanPham sanPham)
         {
             if (!ModelState.IsValid)
-                return View(sanPham);
+            {
+                Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+                return PartialView(sanPham);
+            }
 
             _context.SanPhams.Add(sanPham);
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return NoContent();
         }
 
-        // Hiển thị form sửa
+        [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -72,10 +85,9 @@ namespace DemoMVC.Controllers
             if (sanPham == null)
                 return NotFound();
 
-            return View(sanPham);
+            return PartialView(sanPham);
         }
 
-        // Lưu thông tin đã sửa
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, SanPham sanPham)
@@ -83,16 +95,25 @@ namespace DemoMVC.Controllers
             if (id != sanPham.Id)
                 return NotFound();
 
-            if (!ModelState.IsValid)
-                return View(sanPham);
+            var sanPhamCanSua = await _context.SanPhams.FindAsync(id);
+            if (sanPhamCanSua == null)
+                return NotFound();
 
-            _context.SanPhams.Update(sanPham);
+            if (!ModelState.IsValid)
+            {
+                Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+                return PartialView(sanPham);
+            }
+
+            sanPhamCanSua.TenSanPham = sanPham.TenSanPham.Trim();
+            sanPhamCanSua.Gia = sanPham.Gia;
+            sanPhamCanSua.SoLuong = sanPham.SoLuong;
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return NoContent();
         }
 
-        // Xác nhận trước khi xóa
+        [HttpGet]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -105,23 +126,22 @@ namespace DemoMVC.Controllers
             if (sanPham == null)
                 return NotFound();
 
-            return View(sanPham);
+            return PartialView(sanPham);
         }
 
-        // Thực hiện xóa
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var sanPham = await _context.SanPhams.FindAsync(id);
 
-            if (sanPham != null)
-            {
-                _context.SanPhams.Remove(sanPham);
-                await _context.SaveChangesAsync();
-            }
+            if (sanPham == null)
+                return NotFound();
 
-            return RedirectToAction(nameof(Index));
+            _context.SanPhams.Remove(sanPham);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
     }
 }

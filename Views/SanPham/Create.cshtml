@@ -1,28 +1,31 @@
 ﻿@model DemoMVC.Models.SanPham
 
-<h2>Thêm sản phẩm</h2>
-
-<form asp-action="Create" method="post">
+<form asp-action="Create"
+      method="post"
+      data-product-ajax-form
+      data-success-message="Đã thêm sản phẩm thành công.">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <div class="mb-3">
-        <label asp-for="TenSanPham"></label>
+        <label asp-for="TenSanPham" class="form-label"></label>
         <input asp-for="TenSanPham" class="form-control" />
         <span asp-validation-for="TenSanPham" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="SoLuong"></label>
-        <input asp-for="SoLuong" class="form-control" />
-        <span asp-validation-for="SoLuong" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Gia"></label>
+        <label asp-for="Gia" class="form-label"></label>
         <input asp-for="Gia" class="form-control" />
         <span asp-validation-for="Gia" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
-    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    <div class="mb-3">
+        <label asp-for="SoLuong" class="form-label"></label>
+        <input asp-for="SoLuong" class="form-control" />
+        <span asp-validation-for="SoLuong" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary">Thêm sản phẩm</button>
+    </div>
 </form>
