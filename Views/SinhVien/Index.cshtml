@@ -9,14 +9,17 @@
 
     <div id="student-message" class="alert d-none" role="status"></div>
 
-    <p>
-        <button type="button"
-                class="btn btn-primary"
-                data-student-modal-url="@Url.Action("Create")"
-                data-student-modal-title="Thêm sinh viên">
-            Thêm sinh viên
-        </button>
-    </p>
+    @if (User.IsInRole("Admin"))
+    {
+        <p>
+            <button type="button"
+                    class="btn btn-primary"
+                    data-student-modal-url="@Url.Action("Create")"
+                    data-student-modal-title="Thêm sinh viên">
+                Thêm sinh viên
+            </button>
+        </p>
+    }
 
     <div id="student-table" data-student-list-url="@Url.Action("DanhSach")">
         <partial name="_DanhSach" model="Model" />

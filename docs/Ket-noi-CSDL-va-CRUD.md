@@ -110,6 +110,8 @@ Danh sách Sản phẩm và Sinh viên hỗ trợ tìm kiếm và phân trang ph
 
 Các view MVC được tìm theo tên action trong `Views/{Controller}/{Action}.cshtml`. Ví dụ controller có action `Edit` thì partial được tải từ `Views/SanPham/Edit.cshtml`; danh sách và điều khiển tìm kiếm/phân trang được hiển thị trong `_DanhSach.cshtml`.
 
+Các danh sách yêu cầu đăng nhập; chỉ role `Admin` được ghi dữ liệu. Xem [hướng dẫn Identity, phân quyền và cấu hình email](./Xac-thuc-va-uy-quyen-Identity.md) để tạo migration, cấu hình tài khoản Admin mặc định và SMTP an toàn.
+
 ## 5. Sinh mã CRUD bằng scaffolding
 
 Scaffolding có thể sinh controller và view CRUD từ entity cùng `DbContext`. Dự án hiện đã có `SanPhamController` và các view CRUD, vì vậy không chạy lệnh scaffold dưới đây trực tiếp với `SanPhamController` để tránh ghi đè hoặc tạo class trùng.

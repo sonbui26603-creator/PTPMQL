@@ -9,14 +9,17 @@
 
     <div id="product-message" class="alert d-none" role="status"></div>
 
-    <p>
-        <button type="button"
-                class="btn btn-primary"
-                data-product-modal-url="@Url.Action("Create")"
-                data-product-modal-title="Thêm sản phẩm">
-            Thêm sản phẩm
-        </button>
-    </p>
+    @if (User.IsInRole("Admin"))
+    {
+        <p>
+            <button type="button"
+                    class="btn btn-primary"
+                    data-product-modal-url="@Url.Action("Create")"
+                    data-product-modal-title="Thêm sản phẩm">
+                Thêm sản phẩm
+            </button>
+        </p>
+    }
 
     <div id="product-table" data-product-list-url="@Url.Action("DanhSach")">
         <partial name="_DanhSach" model="Model" />

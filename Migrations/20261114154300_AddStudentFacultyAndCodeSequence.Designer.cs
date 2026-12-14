@@ -74,7 +74,6 @@ partial class AddStudentFacultyAndCodeSequence
                     new { MaKhoa = "TDBD", TenKhoa = "Khoa Trắc địa - Bản đồ và Quản lý đất đai" },
                     new { MaKhoa = "KHTC", TenKhoa = "Khoa Khoa học cơ bản" });
 
-                b.Navigation("SinhViens");
             });
 
         modelBuilder.Entity("DemoMVC.Models.SinhVien", b =>

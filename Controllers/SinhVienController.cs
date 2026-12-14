@@ -3,11 +3,13 @@ using DemoMVC.Models;
 using DemoMVC.Services;
 using DemoMVC.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace DemoMVC.Controllers;
 
+[Authorize]
 public class SinhVienController(AppDbContext context, SinhVienCodeGenerator codeGenerator) : Controller
 {
     private const int PageSize = 10;
@@ -83,6 +85,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
         var viewModel = new SinhVienCreateViewModel();
@@ -91,6 +94,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
         SinhVienCreateViewModel viewModel,
@@ -141,6 +145,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(string? id, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -164,6 +169,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         string id,
@@ -200,6 +206,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(string? id, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -214,6 +221,7 @@ public class SinhVienController(AppDbContext context, SinhVienCodeGenerator code
     }
 
     [HttpPost, ActionName("Delete")]
+    [Authorize(Roles = "Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(string id, CancellationToken cancellationToken)
     {

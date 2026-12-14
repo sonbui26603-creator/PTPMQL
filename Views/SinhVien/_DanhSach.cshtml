@@ -29,14 +29,17 @@
                 <th>Hệ</th>
                 <th>Mã ngành</th>
                 <th>Khoa</th>
-                <th>Thao tác</th>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>Thao tác</th>
+                }
             </tr>
         </thead>
         <tbody>
         @if (Model.Items.Count == 0)
         {
             <tr>
-                <td colspan="7" class="text-center text-muted">Không tìm thấy sinh viên phù hợp.</td>
+                <td colspan="@(User.IsInRole("Admin") ? 7 : 6)" class="text-center text-muted">Không tìm thấy sinh viên phù hợp.</td>
             </tr>
         }
         @foreach (var sinhVien in Model.Items)
@@ -48,6 +51,8 @@
                 <td>@sinhVien.MaHeDaoTao</td>
                 <td>@sinhVien.MaNganh</td>
                 <td>@sinhVien.Khoa.TenKhoa</td>
+                @if (User.IsInRole("Admin"))
+                {
                 <td class="text-nowrap">
                     <button type="button"
                             class="btn btn-sm btn-outline-info"
@@ -68,6 +73,7 @@
                         Xóa
                     </button>
                 </td>
+                }
             </tr>
         }
         </tbody>

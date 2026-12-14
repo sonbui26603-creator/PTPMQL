@@ -1,0 +1,13 @@
+@model DemoMVC.ViewModels.EmailViewModel
+
+@{
+    ViewData["Title"] = "Không gửi được email xác thực";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h1>Không gửi được email xác thực</h1>
+        <p>Tài khoản đã được tạo nhưng hệ thống chưa gửi được email. Kiểm tra cấu hình SMTP rồi yêu cầu gửi lại email xác thực.</p>
+        <a asp-action="ResendConfirmation" asp-route-email="@Model.Email" class="btn btn-primary">Gửi lại email xác thực</a>
+    </div>
+</div>
